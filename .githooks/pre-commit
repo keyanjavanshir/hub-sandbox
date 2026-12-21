@@ -2,5 +2,9 @@
 # Enabled with: git config core.hooksPath .githooks
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
+
+# Agents build on a laptop inside WSL: don't leave MSBuild nodes and the compiler server running afterwards.
+export MSBUILDDISABLENODEREUSE=1
+trap 'dotnet build-server shutdown > /dev/null 2>&1 || true' EXIT
 dotnet format --verify-no-changes --verbosity quiet
 dotnet build -warnaserror --verbosity quiet -clp:ErrorsOnly
