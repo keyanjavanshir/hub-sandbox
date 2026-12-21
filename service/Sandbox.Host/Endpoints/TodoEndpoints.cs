@@ -33,5 +33,5 @@ internal static class TodoEndpoints
 		return TypedResults.Ok(todos.Select(ToResponse).ToList());
 	}
 
-	private static TodoResponse ToResponse(Todo todo) => new(todo.Id.Value, todo.Title.Value);
+	private static TodoResponse ToResponse(Todo todo) => new(todo.Id.Value, todo.Title.Value, todo.Done);
 }

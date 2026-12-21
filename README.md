@@ -34,7 +34,7 @@ With the app running, each request shows one feature and the output to expect. T
 ```bash
 # Add a todo → 201 Created, with its id
 curl -s -X POST localhost:5080/todos -H 'Content-Type: application/json' -d '{"title":"Buy milk"}'
-# → {"id":"<guid>","title":"Buy milk"}
+# → {"id":"<guid>","title":"Buy milk","done":false}
 
 # A blank title is rejected → 400 with a validation problem
 curl -s -X POST localhost:5080/todos -H 'Content-Type: application/json' -d '{"title":" "}'
@@ -42,5 +42,5 @@ curl -s -X POST localhost:5080/todos -H 'Content-Type: application/json' -d '{"t
 
 # List todos → 200
 curl -s localhost:5080/todos
-# → [{"id":"<guid>","title":"Buy milk"}]
+# → [{"id":"<guid>","title":"Buy milk","done":false}]
 ```

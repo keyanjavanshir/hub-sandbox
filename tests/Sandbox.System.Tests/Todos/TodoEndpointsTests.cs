@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Sandbox.Contracts.Todos;
@@ -15,12 +16,12 @@ public sealed class TodoEndpointsTests
 		using var client = factory.CreateClient();
 
 		using var response = await client.PostAsJsonAsync("/todos", new AddTodoRequest("Buy milk"), TestContext.Current.CancellationToken);
-		var todo = await response.Content.ReadFromJsonAsync<TodoResponse>(TestContext.Current.CancellationToken);
+		var todo = await response.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
 
 		Assert.Equal(HttpStatusCode.Created, response.StatusCode);
-		Assert.NotNull(todo);
-		Assert.Equal("Buy milk", todo.Title);
-		Assert.Equal($"/todos/{todo.Id}", response.Headers.Location?.OriginalString);
+		Assert.Equal("Buy milk", todo.GetProperty("title").GetString());
+		Assert.False(todo.GetProperty("done").GetBoolean());
+		Assert.Equal($"/todos/{todo.GetProperty("id").GetGuid()}", response.Headers.Location?.OriginalString);
 	}
 
 	[Fact]
@@ -98,6 +99,21 @@ public sealed class TodoEndpointsTests
 		Assert.NotNull(secondTodo);
 		Assert.NotNull(todos);
 		Assert.Equal([firstTodo, secondTodo], todos);
+	}
+
+	[Fact]
+	public async Task GetTodos_AfterAddingATodo_ShowsItAsNotDone()
+	{
+		await using var factory = new WebApplicationFactory<Program>();
+		using var client = factory.CreateClient();
+		using var added = await client.PostAsJsonAsync("/todos", new AddTodoRequest("Buy milk"), TestContext.Current.CancellationToken);
+
+		using var response = await client.GetAsync(new Uri("/todos", UriKind.Relative), TestContext.Current.CancellationToken);
+		var todos = await response.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
+
+		Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+		var todo = Assert.Single(todos.EnumerateArray());
+		Assert.False(todo.GetProperty("done").GetBoolean());
 	}
 
 	[Fact]
