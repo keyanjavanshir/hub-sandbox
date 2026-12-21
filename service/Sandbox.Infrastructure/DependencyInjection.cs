@@ -10,6 +10,7 @@ public static class DependencyInjection
 	{
 		services.AddSingleton<InMemoryTodoStore>();
 		services.AddSingleton<ITodoRepository>(provider => provider.GetRequiredService<InMemoryTodoStore>());
+		services.AddSingleton<ITodoReadModel>(provider => provider.GetRequiredService<InMemoryTodoStore>());
 		return services;
 	}
 }

@@ -3,7 +3,7 @@ using Sandbox.Domain.Todos;
 
 namespace Sandbox.Infrastructure.Persistence;
 
-internal sealed class InMemoryTodoStore : ITodoRepository
+internal sealed class InMemoryTodoStore : ITodoRepository, ITodoReadModel
 {
 	private readonly Lock _gate = new();
 	private readonly List<Todo> _todos = [];
@@ -16,5 +16,13 @@ internal sealed class InMemoryTodoStore : ITodoRepository
 		}
 
 		return Task.CompletedTask;
+	}
+
+	public Task<IReadOnlyList<Todo>> ListAsync(CancellationToken cancellationToken)
+	{
+		lock (_gate)
+		{
+			return Task.FromResult<IReadOnlyList<Todo>>([.. _todos]);
+		}
 	}
 }
