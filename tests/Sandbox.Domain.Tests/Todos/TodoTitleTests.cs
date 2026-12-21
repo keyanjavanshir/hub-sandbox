@@ -27,4 +27,22 @@ public sealed class TodoTitleTests
 
 		Assert.Equal("Todo.TitleRequired", result.Error?.Code);
 	}
+
+	[Fact]
+	public void Create_WhenTitleHas201Characters_ReturnsTitleTooLong()
+	{
+		var result = TodoTitle.Create(new string('a', 201));
+
+		Assert.Equal("Todo.TitleTooLong", result.Error?.Code);
+	}
+
+	[Fact]
+	public void Create_WhenTitleHas200Characters_ReturnsTheTitleUnchanged()
+	{
+		var title = " " + new string('a', 199);
+
+		var result = TodoTitle.Create(title);
+
+		Assert.Equal(title, result.Value.Value);
+	}
 }
