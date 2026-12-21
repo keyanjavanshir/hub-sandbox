@@ -99,4 +99,26 @@ public sealed class TodoEndpointsTests
 		Assert.NotNull(todos);
 		Assert.Equal([firstTodo, secondTodo], todos);
 	}
+
+	[Fact]
+	public async Task GetTodos_AfterConcurrentAdds_ReturnsEveryAddedTodoOnce()
+	{
+		await using var factory = new WebApplicationFactory<Program>();
+		using var client = factory.CreateClient();
+		var posts = Enumerable.Range(0, 500).Select(_ => Task.Run(() => PostTodoAsync(client)));
+		var added = await Task.WhenAll(posts);
+
+		using var response = await client.GetAsync(new Uri("/todos", UriKind.Relative), TestContext.Current.CancellationToken);
+		var todos = await response.Content.ReadFromJsonAsync<TodoResponse[]>(TestContext.Current.CancellationToken);
+
+		Assert.NotNull(todos);
+		Assert.Equal(added.Order(), todos.Select(todo => todo.Id).Order());
+	}
+
+	private static async Task<Guid> PostTodoAsync(HttpClient client)
+	{
+		using var response = await client.PostAsJsonAsync("/todos", new AddTodoRequest("Buy milk"), TestContext.Current.CancellationToken).ConfigureAwait(false);
+		var todo = await response.Content.ReadFromJsonAsync<TodoResponse>(TestContext.Current.CancellationToken).ConfigureAwait(false);
+		return todo!.Id;
+	}
 }
