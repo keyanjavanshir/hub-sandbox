@@ -7,6 +7,9 @@
     <Project Path="service/Sandbox.Infrastructure/Sandbox.Infrastructure.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/Sandbox.Application.Tests/Sandbox.Application.Tests.csproj" />
     <Project Path="tests/Sandbox.Architecture.Tests/Sandbox.Architecture.Tests.csproj" />
+    <Project Path="tests/Sandbox.System.Tests/Sandbox.System.Tests.csproj" />
+    <Project Path="tests/Sandbox.Testing/Sandbox.Testing.csproj" />
   </Folder>
 </Solution>
