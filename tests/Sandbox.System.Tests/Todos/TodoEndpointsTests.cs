@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Sandbox.Contracts.Todos;
 
@@ -34,5 +35,34 @@ public sealed class TodoEndpointsTests
 		var secondTodo = await second.Content.ReadFromJsonAsync<TodoResponse>(TestContext.Current.CancellationToken);
 
 		Assert.NotEqual(firstTodo?.Id, secondTodo?.Id);
+	}
+
+	[Fact]
+	public async Task PostTodos_WithBlankTitle_ReturnsTitleRequiredValidationProblem()
+	{
+		await using var factory = new WebApplicationFactory<Program>();
+		using var client = factory.CreateClient();
+
+		using var response = await client.PostAsJsonAsync("/todos", new AddTodoRequest("   "), TestContext.Current.CancellationToken);
+		var problem = await response.Content.ReadFromJsonAsync<ValidationProblemDetails>(TestContext.Current.CancellationToken);
+
+		Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+		Assert.NotNull(problem);
+		Assert.Contains("Todo.TitleRequired", problem.Errors.Keys, StringComparer.Ordinal);
+	}
+
+	[Fact]
+	public async Task PostTodos_WithoutTitleField_ReturnsTitleRequiredValidationProblem()
+	{
+		await using var factory = new WebApplicationFactory<Program>();
+		using var client = factory.CreateClient();
+
+		using var content = new StringContent("{}", global::System.Text.Encoding.UTF8, "application/json");
+		using var response = await client.PostAsync("/todos", content, TestContext.Current.CancellationToken);
+		var problem = await response.Content.ReadFromJsonAsync<ValidationProblemDetails>(TestContext.Current.CancellationToken);
+
+		Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+		Assert.NotNull(problem);
+		Assert.Contains("Todo.TitleRequired", problem.Errors.Keys, StringComparer.Ordinal);
 	}
 }
