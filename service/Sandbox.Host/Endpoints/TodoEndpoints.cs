@@ -1,4 +1,5 @@
 using Sandbox.Application.Todos.Commands.AddTodo;
+using Sandbox.Application.Todos.Commands.MarkTodoDone;
 using Sandbox.Application.Todos.Queries.ListTodos;
 using Sandbox.Contracts.Todos;
 using Sandbox.Domain.Todos;
@@ -12,6 +13,7 @@ internal static class TodoEndpoints
 	{
 		endpoints.MapPost("/todos", AddTodoAsync);
 		endpoints.MapGet("/todos", ListTodosAsync);
+		endpoints.MapPost("/todos/{id:guid}/done", MarkTodoDoneAsync);
 		return endpoints;
 	}
 
@@ -31,6 +33,17 @@ internal static class TodoEndpoints
 	{
 		var todos = await handler.HandleAsync(new ListTodosQuery(), cancellationToken).ConfigureAwait(false);
 		return TypedResults.Ok(todos.Select(ToResponse).ToList());
+	}
+
+	private static async Task<IResult> MarkTodoDoneAsync(Guid id, MarkTodoDoneHandler handler, CancellationToken cancellationToken)
+	{
+		var result = await handler.HandleAsync(new MarkTodoDoneCommand(id), cancellationToken).ConfigureAwait(false);
+		if (!result.IsSuccess)
+		{
+			return result.Error!.ToProblem();
+		}
+
+		return TypedResults.Ok(ToResponse(result.Value));
 	}
 
 	private static TodoResponse ToResponse(Todo todo) => new(todo.Id.Value, todo.Title.Value, todo.Done);

@@ -10,6 +10,10 @@ internal static class DomainErrorProblems
 		{
 			[error.Code] = [error.Message],
 		}),
+		ErrorType.NotFound => TypedResults.Problem(
+			statusCode: StatusCodes.Status404NotFound,
+			title: error.Message,
+			extensions: new Dictionary<string, object?>(StringComparer.Ordinal) { ["code"] = error.Code }),
 		_ => throw new ArgumentOutOfRangeException(nameof(error), error.Type, "Unmapped error type."),
 	};
 }

@@ -18,6 +18,24 @@ internal sealed class InMemoryTodoStore : ITodoRepository, ITodoReadModel
 		return Task.CompletedTask;
 	}
 
+	public Task<Todo?> GetByIdAsync(TodoId id, CancellationToken cancellationToken)
+	{
+		lock (_gate)
+		{
+			return Task.FromResult(_todos.Find(todo => todo.Id == id));
+		}
+	}
+
+	public Task SaveAsync(Todo todo, CancellationToken cancellationToken)
+	{
+		lock (_gate)
+		{
+			_todos[_todos.FindIndex(stored => stored.Id == todo.Id)] = todo;
+		}
+
+		return Task.CompletedTask;
+	}
+
 	public Task<IReadOnlyList<Todo>> ListAsync(CancellationToken cancellationToken)
 	{
 		lock (_gate)

@@ -12,7 +12,9 @@ public sealed class Todo
 
 	public TodoTitle Title { get; }
 
-	public bool Done { get; }
+	public bool Done { get; private set; }
 
 	public static Todo Create(TodoTitle title) => new(TodoId.New(), title);
+
+	public void MarkDone() => Done = true;
 }

@@ -43,4 +43,12 @@ curl -s -X POST localhost:5080/todos -H 'Content-Type: application/json' -d '{"t
 # List todos → 200
 curl -s localhost:5080/todos
 # → [{"id":"<guid>","title":"Buy milk","done":false}]
+
+# Mark a todo as done → 200; repeating the call returns the same result
+curl -s -X POST localhost:5080/todos/<guid>/done
+# → {"id":"<guid>","title":"Buy milk","done":true}
+
+# Mark an unknown todo → 404 with a problem
+curl -s -X POST localhost:5080/todos/00000000-0000-0000-0000-000000000001/done
+# → {..."title":"No todo has this id.","status":404,"code":"Todo.NotFound"}
 ```

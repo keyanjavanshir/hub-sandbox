@@ -131,6 +131,45 @@ public sealed class TodoEndpointsTests
 		Assert.Equal(added.Order(), todos.Select(todo => todo.Id).Order());
 	}
 
+	[Fact]
+	public async Task PostTodoDone_Twice_ReturnsTheDoneTodoBothTimesAndTheListShowsItDone()
+	{
+		await using var factory = new WebApplicationFactory<Program>();
+		using var client = factory.CreateClient();
+		var id = await PostTodoAsync(client);
+		var doneUri = new Uri($"/todos/{id}/done", UriKind.Relative);
+
+		using var first = await client.PostAsync(doneUri, null, TestContext.Current.CancellationToken);
+		using var second = await client.PostAsync(doneUri, null, TestContext.Current.CancellationToken);
+		var firstTodo = await first.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
+		var secondTodo = await second.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
+		using var list = await client.GetAsync(new Uri("/todos", UriKind.Relative), TestContext.Current.CancellationToken);
+		var todos = await list.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
+
+		Assert.Equal(HttpStatusCode.OK, first.StatusCode);
+		Assert.Equal(HttpStatusCode.OK, second.StatusCode);
+		Assert.Equal(id, firstTodo.GetProperty("id").GetGuid());
+		Assert.Equal("Buy milk", firstTodo.GetProperty("title").GetString());
+		Assert.True(firstTodo.GetProperty("done").GetBoolean());
+		Assert.Equal(firstTodo.GetRawText(), secondTodo.GetRawText());
+		var listed = Assert.Single(todos.EnumerateArray());
+		Assert.True(listed.GetProperty("done").GetBoolean());
+	}
+
+	[Fact]
+	public async Task PostTodoDone_WithAnUnknownId_ReturnsTodoNotFoundProblem()
+	{
+		await using var factory = new WebApplicationFactory<Program>();
+		using var client = factory.CreateClient();
+
+		using var response = await client.PostAsync(new Uri($"/todos/{Guid.NewGuid()}/done", UriKind.Relative), null, TestContext.Current.CancellationToken);
+		var problem = await response.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
+
+		Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+		Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+		Assert.Equal("Todo.NotFound", problem.GetProperty("code").GetString());
+	}
+
 	private static async Task<Guid> PostTodoAsync(HttpClient client)
 	{
 		using var response = await client.PostAsJsonAsync("/todos", new AddTodoRequest("Buy milk"), TestContext.Current.CancellationToken).ConfigureAwait(false);
