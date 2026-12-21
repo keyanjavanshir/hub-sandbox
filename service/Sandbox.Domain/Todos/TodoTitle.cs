@@ -4,7 +4,7 @@ namespace Sandbox.Domain.Todos;
 
 public sealed record TodoTitle
 {
-	public const int MaxLength = 200;
+	internal const int MaxLength = 200;
 
 	private TodoTitle(string value)
 	{
