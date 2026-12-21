@@ -2,5 +2,5 @@
 # Agents start one with `multica env start api`. Linux/WSL daemons only.
 [environments.api]
 label = "Sandbox API"
-start = "dotnet run --project service/Sandbox.Host --urls http://localhost:$MULTICA_PORT"
-ttl = "24h"
+start = "MSBUILDDISABLENODEREUSE=1 dotnet run --project service/Sandbox.Host --urls http://localhost:$MULTICA_PORT"
+ttl = "2h"
