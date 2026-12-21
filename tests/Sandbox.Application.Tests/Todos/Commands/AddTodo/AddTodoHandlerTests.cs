@@ -29,4 +29,16 @@ public sealed class AddTodoHandlerTests
 		Assert.Equal("Todo.TitleRequired", result.Error?.Code);
 		Assert.Empty(repository.Todos);
 	}
+
+	[Fact]
+	public async Task Handle_WhenTitleIsTooLong_ReturnsTitleTooLongAndStoresNothing()
+	{
+		var repository = new FakeTodoRepository();
+		var handler = new AddTodoHandler(repository);
+
+		var result = await handler.HandleAsync(new AddTodoCommand(new string('a', 201)), TestContext.Current.CancellationToken);
+
+		Assert.Equal("Todo.TitleTooLong", result.Error?.Code);
+		Assert.Empty(repository.Todos);
+	}
 }
