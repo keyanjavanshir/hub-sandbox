@@ -19,4 +19,12 @@ public sealed class TodoTitleTests
 
 		Assert.Equal("Todo.TitleRequired", result.Error?.Code);
 	}
+
+	[Fact]
+	public void Create_WhenTitleIsWhitespaceOnly_ReturnsTitleRequired()
+	{
+		var result = TodoTitle.Create(" \t\n ");
+
+		Assert.Equal("Todo.TitleRequired", result.Error?.Code);
+	}
 }
