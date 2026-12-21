@@ -11,4 +11,25 @@ public sealed class TodoTests
 
 		Assert.False(todo.Done);
 	}
+
+	[Fact]
+	public void MarkDone_OnAnOpenTodo_MakesItDone()
+	{
+		var todo = Todo.Create(TodoTitle.Create("Buy milk").Value);
+
+		todo.MarkDone();
+
+		Assert.True(todo.Done);
+	}
+
+	[Fact]
+	public void MarkDone_Twice_KeepsItDone()
+	{
+		var todo = Todo.Create(TodoTitle.Create("Buy milk").Value);
+
+		todo.MarkDone();
+		todo.MarkDone();
+
+		Assert.True(todo.Done);
+	}
 }
