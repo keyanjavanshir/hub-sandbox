@@ -12,5 +12,7 @@ public sealed class Todo
 
 	public TodoTitle Title { get; }
 
+	public bool Done { get; }
+
 	public static Todo Create(TodoTitle title) => new(TodoId.New(), title);
 }
