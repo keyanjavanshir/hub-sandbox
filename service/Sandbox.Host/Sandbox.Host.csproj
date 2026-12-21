@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <ItemGroup>
+    <ProjectReference Include="..\Sandbox.Application\Sandbox.Application.csproj" />
+    <ProjectReference Include="..\Sandbox.Infrastructure\Sandbox.Infrastructure.csproj" />
+    <ProjectReference Include="..\Sandbox.Contracts\Sandbox.Contracts.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+  </PropertyGroup>
+
+</Project>

@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../../service/Sandbox.Domain/Sandbox.Domain.csproj" />
+    <ProjectReference Include="../../service/Sandbox.Application/Sandbox.Application.csproj" />
+    <ProjectReference Include="../../service/Sandbox.Infrastructure/Sandbox.Infrastructure.csproj" />
+    <ProjectReference Include="../../service/Sandbox.Contracts/Sandbox.Contracts.csproj" />
+    <ProjectReference Include="../../service/Sandbox.Host/Sandbox.Host.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,4 @@
+[*.cs]
+# Test methods are named Action_Condition_Outcome.
+dotnet_diagnostic.CA1707.severity = none
+dotnet_naming_rule.members_should_be_pascal_case.severity = none

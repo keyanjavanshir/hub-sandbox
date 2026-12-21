@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/service/">
+    <Project Path="service/Sandbox.Application/Sandbox.Application.csproj" />
+    <Project Path="service/Sandbox.Contracts/Sandbox.Contracts.csproj" />
+    <Project Path="service/Sandbox.Domain/Sandbox.Domain.csproj" />
+    <Project Path="service/Sandbox.Host/Sandbox.Host.csproj" />
+    <Project Path="service/Sandbox.Infrastructure/Sandbox.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Sandbox.Architecture.Tests/Sandbox.Architecture.Tests.csproj" />
+  </Folder>
+</Solution>
